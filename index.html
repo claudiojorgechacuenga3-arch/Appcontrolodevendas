@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Controle de Padaria</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 20px;
+    min-height: 100vh;
+}
+
+h2 {
+    text-align: center;
+    color: white;
+    margin-bottom: 20px;
+    font-size: 28px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+}
+
+.container {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    transition: transform 0.3s;
+}
+
+.container:hover {
+    transform: translateY(-2px);
+}
+
+.container h3 {
+    color: #333;
+    margin-bottom: 15px;
+    border-left: 4px solid #28a745;
+    padding-left: 10px;
+}
+
+input, button {
+    padding: 12px;
+    margin: 8px 0;
+    width: 100%;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: all 0.3s;
+}
+
+input:focus {
+    outline: none;
+    border-color: #28a745;
+    box-shadow: 0 0 5px rgba(40,167,69,0.3);
+}
+
+button {
+    background: linear-gradient(135deg, #28a745 0%, #218838 100%);
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 16px;
+}
+
+button:hover {
+    background: linear-gradient(135deg, #218838 0%, #1e7e34 100%);
+    transform: scale(1.02);
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+.item {
+    border-bottom: 1px solid #e0e0e0;
+    padding: 15px;
+    margin-bottom: 10px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    transition: all 0.3s;
+}
+
+.item:hover {
+    background: #e9ecef;
+    transform: translateX(5px);
+}
+
+.item strong {
+    font-size: 18px;
+    color: #28a745;
+}
+
+.total {
+    font-weight: bold;
+    font-size: 24px;
+    color: #28a745;
+    text-align: center;
+    padding: 15px;
+    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+    border-radius: 10px;
+}
+
+.vendas-container {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.venda-item {
+    border-bottom: 1px solid #ddd;
+    padding: 12px;
+    margin-bottom: 8px;
+    background: #fff3cd;
+    border-left: 4px solid #ffc107;
+    border-radius: 8px;
+}
+
+.venda-item strong {
+    color: #856404;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.stat-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 15px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.stat-card h4 {
+    font-size: 14px;
+    margin-bottom: 10px;
+    opacity: 0.9;
+}
+
+.stat-card .value {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.powered {
+    text-align: center;
+    margin-top: 20px;
+    color: white;
+    font-size: 14px;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+    padding: 15px;
+    background: rgba(0,0,0,0.2);
+    border-radius: 10px;
+}
+
+.btn-vender {
+    background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
+    margin-top: 10px;
+}
+
+.btn-vender:hover {
+    background: linear-gradient(135deg, #e0a800 0%, #d39e00 100%);
+}
+
+.btn-limpar {
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    margin-top: 10px;
+}
+
+.btn-limpar:hover {
+    background: linear-gradient(135deg, #c82333 0%, #bd2130 100%);
+}
+
+@media (max-width: 768px) {
+    body {
+        padding: 10px;
+    }
+    
+    .stats {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<h2>🍞 Controle de Padaria</h2>
+
+<div class="container">
+    <h3>📥 Entrada de Produtos</h3>
+    <input type="text" id="nome" placeholder="Nome do produto">
+    <input type="number" id="quantidade" placeholder="Quantidade">
+    <input type="number" id="preco" placeholder="Preço por unidade (MT)">
+    <button onclick="adicionarProduto()">➕ Adicionar ao Stock</button>
+</div>
+
+<div class="stats">
+    <div class="stat-card">
+        <h4>💰 Valor Total em Stock</h4>
+        <div class="value" id="totalStock">0 MT</div>
+    </div>
+    <div class="stat-card">
+        <h4>💵 Total de Vendas Realizadas</h4>
+        <div class="value" id="totalVendas">0 MT</div>
+    </div>
+</div>
+
+<div class="container">
+    <h3>📦 Produtos em Stock</h3>
+    <div id="lista"></div>
+</div>
+
+<div class="container">
+    <h3>📊 Histórico de Vendas</h3>
+    <div class="vendas-container" id="historicoVendas"></div>
+    <button onclick="limparHistorico()" class="btn-limpar">🗑️ Limpar Histórico</button>
+</div>
+
+<div class="powered">
+    powered by Cláudio J. C.
+</div>
+
+<script>
+let produtos = [];
+let vendas = [];
+let totalVendasGeral = 0;
+
+function adicionarProduto() {
+    let nome = document.getElementById("nome").value.trim();
+    let quantidade = parseInt(document.getElementById("quantidade").value);
+    let preco = parseFloat(document.getElementById("preco").value);
+
+    if (!nome || isNaN(quantidade) || quantidade <= 0 || isNaN(preco) || preco <= 0) {
+        alert("❌ Preencha todos os campos corretamente!");
+        return;
+    }
+
+    // Verificar se produto já existe
+    let produtoExistente = produtos.find(p => p.nome.toLowerCase() === nome.toLowerCase());
+    
+    if (produtoExistente) {
+        produtoExistente.quantidade += quantidade;
+        if (preco !== produtoExistente.preco) {
+            produtoExistente.preco = preco;
+        }
+    } else {
+        produtos.push({ nome, quantidade, preco });
+    }
+    
+    atualizarLista();
+
+    document.getElementById("nome").value = "";
+    document.getElementById("quantidade").value = "";
+    document.getElementById("preco").value = "";
+    
+    mostrarNotificacao("✅ Produto adicionado com sucesso!");
+}
+
+function vender(index) {
+    let qtdVenda = prompt("Quantidade vendida:");
+
+    if (qtdVenda === null) return;
+    
+    qtdVenda = parseInt(qtdVenda);
+
+    if (qtdVenda > 0 && qtdVenda <= produtos[index].quantidade) {
+        let valorVenda = qtdVenda * produtos[index].preco;
+        
+        // Registrar venda
+        let venda = {
+            produto: produtos[index].nome,
+            quantidade: qtdVenda,
+            precoUnitario: produtos[index].preco,
+            valorTotal: valorVenda,
+            data: new Date().toLocaleString()
+        };
+        
+        vendas.unshift(venda); // Adicionar no início do array
+        totalVendasGeral += valorVenda;
+        
+        // Atualizar estoque
+        produtos[index].quantidade -= qtdVenda;
+        
+        // Remover produto se quantidade for 0
+        if (produtos[index].quantidade === 0) {
+            produtos.splice(index, 1);
+        }
+        
+        atualizarLista();
+        atualizarHistorico();
+        mostrarNotificacao(`💰 Venda realizada! Total: ${valorVenda} MT`);
+    } else {
+        alert("❌ Quantidade inválida! Verifique o estoque disponível.");
+    }
+}
+
+function atualizarLista() {
+    let lista = document.getElementById("lista");
+    lista.innerHTML = "";
+
+    let total = 0;
+
+    if (produtos.length === 0) {
+        lista.innerHTML = '<p style="text-align: center; color: #999;">📭 Nenhum produto em stock</p>';
+    }
+
+    produtos.forEach((produto, index) => {
+        let valor = produto.quantidade * produto.preco;
+        total += valor;
+
+        lista.innerHTML += `
+        <div class="item">
+            <strong>🍞 ${produto.nome}</strong><br>
+            📦 Quantidade: ${produto.quantidade} unidade(s)<br>
+            💲 Preço: ${produto.preco.toFixed(2)} MT<br>
+            💰 Total: ${valor.toFixed(2)} MT<br>
+            <button class="btn-vender" onclick="vender(${index})">🛒 Vender</button>
+        </div>
+        `;
+    });
+
+    document.getElementById("totalStock").innerText = total.toFixed(2) + " MT";
+}
+
+function atualizarHistorico() {
+    let historicoDiv = document.getElementById("historicoVendas");
+    
+    if (vendas.length === 0) {
+        historicoDiv.innerHTML = '<p style="text-align: center; color: #999;">📭 Nenhuma venda registrada ainda</p>';
+        return;
+    }
+    
+    historicoDiv.innerHTML = "";
+    
+    vendas.forEach((venda, index) => {
+        historicoDiv.innerHTML += `
+        <div class="venda-item">
+            <strong>🛍️ ${venda.produto}</strong><br>
+            📅 ${venda.data}<br>
+            📦 Quantidade: ${venda.quantidade} unidade(s)<br>
+            💲 Preço unitário: ${venda.precoUnitario.toFixed(2)} MT<br>
+            💰 Valor total: ${venda.valorTotal.toFixed(2)} MT
+        </div>
+        `;
+    });
+    
+    document.getElementById("totalVendas").innerText = totalVendasGeral.toFixed(2) + " MT";
+}
+
+function limparHistorico() {
+    if (confirm("⚠️ Tem certeza que deseja limpar todo o histórico de vendas? Esta ação não pode ser desfeita.")) {
+        vendas = [];
+        totalVendasGeral = 0;
+        atualizarHistorico();
+        mostrarNotificacao("🗑️ Histórico de vendas limpo!");
+    }
+}
+
+function mostrarNotificacao(mensagem) {
+    // Criar elemento de notificação
+    let notificacao = document.createElement("div");
+    notificacao.textContent = mensagem;
+    notificacao.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: #28a745;
+        color: white;
+        padding: 15px 20px;
+        border-radius: 10px;
+        font-weight: bold;
+        z-index: 1000;
+        animation: slideIn 0.3s ease-out;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    `;
+    
+    document.body.appendChild(notificacao);
+    
+    setTimeout(() => {
+        notificacao.style.animation = "slideOut 0.3s ease-out";
+        setTimeout(() => {
+            document.body.removeChild(notificacao);
+        }, 300);
+    }, 3000);
+}
+
+// Adicionar animações CSS
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes slideIn {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+    
+    @keyframes slideOut {
+        from {
+            transform: translateX(0);
+            opacity: 1;
+        }
+        to {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+    }
+`;
+document.head.appendChild(style);
+
+// Inicializar
+atualizarLista();
+atualizarHistorico();
+</script>
+
+</body>
+</html>
